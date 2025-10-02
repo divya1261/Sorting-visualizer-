@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorting Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: all 0.5s ease;
+        }
+
+        body.purple {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        body.ocean {
+            background: linear-gradient(135deg, #2E3192 0%, #1BFFFF 100%);
+            color: white;
+        }
+
+        body.sunset {
+            background: linear-gradient(135deg, #FF512F 0%, #F09819 100%);
+            color: white;
+        }
+
+        body.forest {
+            background: linear-gradient(135deg, #134E5E 0%, #71B280 100%);
+            color: white;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #232526 0%, #414345 100%);
+            color: white;
+        }
+
+        body.candy {
+            background: linear-gradient(135deg, #FFA7C4 0%, #E0BBE4 50%, #A7D5E8 100%);
+            color: #333;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        body.candy .container {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        button, select {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        select {
+            background: white;
+            color: #333;
+            padding: 12px 16px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        input[type="range"] {
+            width: 150px;
+        }
+
+        .custom-array-section {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        body.candy .custom-array-section {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .custom-array-section h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 16px;
+        }
+
+        body.candy input[type="text"] {
+            background: white;
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .theme-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid white;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .theme-btn.active {
+            border: 4px solid #FFD700;
+            transform: scale(1.15);
+        }
+
+        .theme-btn.purple { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .theme-btn.ocean { background: linear-gradient(135deg, #2E3192 0%, #1BFFFF 100%); }
+        .theme-btn.sunset { background: linear-gradient(135deg, #FF512F 0%, #F09819 100%); }
+        .theme-btn.forest { background: linear-gradient(135deg, #134E5E 0%, #71B280 100%); }
+        .theme-btn.dark { background: linear-gradient(135deg, #232526 0%, #414345 100%); }
+        .theme-btn.candy { background: linear-gradient(135deg, #FFA7C4 0%, #E0BBE4 50%, #A7D5E8 100%); }
+
+        .array-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            height: 400px;
+            gap: 2px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .array-bar {
+            background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+            transition: all 0.3s;
+            border-radius: 4px 4px 0 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .array-bar.comparing {
+            background: linear-gradient(180deg, #ffd700 0%, #ffed4e 100%);
+        }
+
+        .array-bar.swapping {
+            background: linear-gradient(180deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        .array-bar.sorted {
+            background: linear-gradient(180deg, #51cf66 0%, #37b24d 100%);
+        }
+
+        .info {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 18px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+        }
+
+        .example-text {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .complexity-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .complexity-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #f093fb;
+        }
+
+        body.candy .complexity-card {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .complexity-card h4 {
+            margin-bottom: 12px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .complexity-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .complexity-label {
+            opacity: 0.9;
+        }
+
+        .complexity-value {
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .best { color: #51cf66; }
+        .average { color: #ffd700; }
+        .worst { color: #ff6b6b; }
+    </style>
+</head>
+<body class="purple">
+    <div class="container">
+        <h1>🎨 Sorting Visualizer</h1>
+        
+        <div class="complexity-section" id="complexitySection">
+            <div class="complexity-card">
+                <h4>⏱️ Time Complexity</h4>
+                <div class="complexity-row">
+                    <span class="complexity-label">Best Case:</span>
+                    <span class="complexity-value best" id="timeBest">-</span>
+                </div>
+                <div class="complexity-row">
+                    <span class="complexity-label">Average Case:</span>
+                    <span class="complexity-value average" id="timeAvg">-</span>
+                </div>
+                <div class="complexity-row">
+                    <span class="complexity-label">Worst Case:</span>
+                    <span class="complexity-value worst" id="timeWorst">-</span>
+                </div>
+                <div class="complexity-row">
+                    <span class="complexity-label">Current Array (n):</span>
+                    <span class="complexity-value" id="arrayLength">-</span>
+                </div>
+            </div>
+            
+            <div class="complexity-card">
+                <h4>💾 Space Complexity</h4>
+                <div class="complexity-row">
+                    <span class="complexity-label">Space Required:</span>
+                    <span class="complexity-value" id="space">-</span>
+                </div>
+                <div class="complexity-row">
+                    <span class="complexity-label">In-Place:</span>
+                    <span class="complexity-value" id="inPlace">-</span>
+                </div>
+                <div class="complexity-row">
+                    <span class="complexity-label">Stable:</span>
+                    <span class="complexity-value" id="stable">-</span>
+                </div>
+            </div>
+
+            <div class="complexity-card">
+                <h4>📈 Expected Performance</h4>
+                <div class="complexity-row">
+                    <span class="complexity-label">Array State:</span>
+                    <span class="complexity-value" id="arrayState">-</span>
+                </div>
+                <div class="complexity-row">
+                    <span class="complexity-label">Expected Case:</span>
+                    <span class="complexity-value" id="expectedCase">-</span>
+                </div>
+                <div class="complexity-row">
+                    <span class="complexity-label">Operations (~):</span>
+                    <span class="complexity-value" id="expectedOps">-</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="theme-selector">
+            <div class="theme-btn purple active" onclick="changeTheme('purple')" title="Purple Dream"></div>
+            <div class="theme-btn ocean" onclick="changeTheme('ocean')" title="Ocean Breeze"></div>
+            <div class="theme-btn sunset" onclick="changeTheme('sunset')" title="Sunset Glow"></div>
+            <div class="theme-btn forest" onclick="changeTheme('forest')" title="Forest Mist"></div>
+            <div class="theme-btn dark" onclick="changeTheme('dark')" title="Dark Mode"></div>
+            <div class="theme-btn candy" onclick="changeTheme('candy')" title="Candy Pop"></div>
+        </div>
+
+        <div class="custom-array-section">
+            <h3>📝 Custom Array Input</h3>
+            <div class="input-group">
+                <input type="text" id="customArrayInput" placeholder="Enter numbers separated by commas (e.g., 45, 23, 78, 12, 90)">
+                <button onclick="setCustomArray()">Set Custom Array</button>
+            </div>
+            <div class="example-text">
+                💡 Example: 45, 23, 78, 12, 90, 34, 67, 89, 15, 56
+            </div>
+        </div>
+        
+        <div class="controls">
+            <select id="algorithm">
+                <option value="bubble">Bubble Sort</option>
+                <option value="selection">Selection Sort</option>
+                <option value="insertion">Insertion Sort</option>
+                <option value="quick">Quick Sort</option>
+                <option value="merge">Merge Sort</option>
+            </select>
+            
+            <div class="slider-container">
+                <label>Size:</label>
+                <input type="range" id="arraySize" min="10" max="100" value="50">
+                <span id="sizeValue">50</span>
+            </div>
+            
+            <div class="slider-container">
+                <label>Speed:</label>
+                <input type="range" id="speed" min="1" max="100" value="50">
+                <span id="speedValue">50</span>
+            </div>
+            
+            <button id="generateArray">New Random Array</button>
+            <button id="startSort">Start Sort</button>
+        </div>
+        
+        <div class="array-container" id="arrayContainer"></div>
+        
+        <div class="info" id="info">
+            Enter your custom array or generate a random one, then click "Start Sort"
+        </div>
+    </div>
+
+    <script>
+        let array = [];
+        let isSorting = false;
+        let arraySize = 50;
+        let animationSpeed = 50;
+        let currentTheme = 'purple';
+
+        const arrayContainer = document.getElementById('arrayContainer');
+        const algorithmSelect = document.getElementById('algorithm');
+        const arraySizeSlider = document.getElementById('arraySize');
+        const speedSlider = document.getElementById('speed');
+        const sizeValue = document.getElementById('sizeValue');
+        const speedValue = document.getElementById('speedValue');
+        const generateBtn = document.getElementById('generateArray');
+        const startBtn = document.getElementById('startSort');
+        const info = document.getElementById('info');
+        const customArrayInput = document.getElementById('customArrayInput');
+
+        const complexityData = {
+            bubble: {
+                timeBest: "O(n)",
+                timeAvg: "O(n²)",
+                timeWorst: "O(n²)",
+                space: "O(1)",
+                inPlace: "Yes",
+                stable: "Yes"
+            },
+            selection: {
+                timeBest: "O(n²)",
+                timeAvg: "O(n²)",
+                timeWorst: "O(n²)",
+                space: "O(1)",
+                inPlace: "Yes",
+                stable: "No"
+            },
+            insertion: {
+                timeBest: "O(n)",
+                timeAvg: "O(n²)",
+                timeWorst: "O(n²)",
+                space: "O(1)",
+                inPlace: "Yes",
+                stable: "Yes"
+            },
+            quick: {
+                timeBest: "O(n log n)",
+                timeAvg: "O(n log n)",
+                timeWorst: "O(n²)",
+                space: "O(log n)",
+                inPlace: "Yes",
+                stable: "No"
+            },
+            merge: {
+                timeBest: "O(n log n)",
+                timeAvg: "O(n log n)",
+                timeWorst: "O(n log n)",
+                space: "O(n)",
+                inPlace: "No",
+                stable: "Yes"
+            }
+        };
+
+        algorithmSelect.addEventListener('change', updateComplexity);
+
+        function isSorted(arr) {
+            for (let i = 0; i < arr.length - 1; i++) {
+                if (arr[i] > arr[i + 1]) return false;
+            }
+            return true;
+        }
+
+        function isReverseSorted(arr) {
+            for (let i = 0; i < arr.length - 1; i++) {
+                if (arr[i] < arr[i + 1]) return false;
+            }
+            return true;
+        }
+
+        function calculateInversions(arr) {
+            let inversions = 0;
+            for (let i = 0; i < arr.length - 1; i++) {
+                for (let j = i + 1; j < arr.length; j++) {
+                    if (arr[i] > arr[j]) inversions++;
+                }
+            }
+            return inversions;
+        }
+
+        function getArrayState(arr) {
+            if (arr.length === 0) return "Empty";
+            if (isSorted(arr)) return "Sorted";
+            if (isReverseSorted(arr)) return "Reverse";
+            
+            const inversions = calculateInversions(arr);
+            const maxInversions = (arr.length * (arr.length - 1)) / 2;
+            const sortedness = 1 - (inversions / maxInversions);
+            
+            if (sortedness > 0.8) return "Nearly Sorted";
+            if (sortedness < 0.3) return "Highly Unsorted";
+            return "Random";
+        }
+
+        function calculateComplexity(algorithm, n, arrayState) {
+            const formulas = {
+                bubble: {
+                    best: n,
+                    average: n * n,
+                    worst: n * n
+                },
+                selection: {
+                    best: n * n,
+                    average: n * n,
+                    worst: n * n
+                },
+                insertion: {
+                    best: n,
+                    average: n * n,
+                    worst: n * n
+                },
+                quick: {
+                    best: n * Math.log2(n),
+                    average: n * Math.log2(n),
+                    worst: n * n
+                },
+                merge: {
+                    best: n * Math.log2(n),
+                    average: n * Math.log2(n),
+                    worst: n * Math.log2(n)
+                }
+            };
+
+            const f = formulas[algorithm];
+            let expectedCase = "Average";
+            let expectedOps = f.average;
+
+            if (arrayState === "Sorted") {
+                if (algorithm === "bubble" || algorithm === "insertion") {
+                    expectedCase = "Best";
+                    expectedOps = f.best;
+                } else {
+                    expectedCase = "Average";
+                    expectedOps = f.average;
+                }
+            } else if (arrayState === "Reverse") {
+                expectedCase = "Worst";
+                expectedOps = f.worst;
+            } else if (arrayState === "Nearly Sorted") {
+                if (algorithm === "bubble" || algorithm === "insertion") {
+                    expectedCase = "Near-Best";
+                    expectedOps = (f.best + f.average) / 2;
+                } else {
+                    expectedCase = "Average";
+                    expectedOps = f.average;
+                }
+            } else {
+                expectedCase = "Average";
+                expectedOps = f.average;
+            }
+
+            return { expectedCase, expectedOps };
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(2) + "M";
+            if (num >= 1000) return (num / 1000).toFixed(2) + "K";
+            return Math.round(num).toString();
+        }
+
+        function updateComplexity() {
+            const algorithm = algorithmSelect.value;
+            const data = complexityData[algorithm];
+            const n = array.length;
+            
+            document.getElementById('timeBest').textContent = data.timeBest;
+            document.getElementById('timeAvg').textContent = data.timeAvg;
+            document.getElementById('timeWorst').textContent = data.timeWorst;
+            document.getElementById('space').textContent = data.space;
+            document.getElementById('inPlace').textContent = data.inPlace;
+            document.getElementById('stable').textContent = data.stable;
+            document.getElementById('arrayLength').textContent = n || "-";
+
+            if (n > 0) {
+                const arrayState = getArrayState(array);
+                const { expectedCase, expectedOps } = calculateComplexity(algorithm, n, arrayState);
+                
+                document.getElementById('arrayState').textContent = arrayState;
+                document.getElementById('expectedCase').textContent = expectedCase;
+                document.getElementById('expectedOps').textContent = formatNumber(expectedOps);
+
+                // Highlight the expected case
+                document.getElementById('timeBest').classList.remove('complexity-highlight');
+                document.getElementById('timeAvg').classList.remove('complexity-highlight');
+                document.getElementById('timeWorst').classList.remove('complexity-highlight');
+
+                if (expectedCase.includes("Best")) {
+                    document.getElementById('timeBest').classList.add('complexity-highlight');
+                } else if (expectedCase === "Worst") {
+                    document.getElementById('timeWorst').classList.add('complexity-highlight');
+                } else {
+                    document.getElementById('timeAvg').classList.add('complexity-highlight');
+                }
+            } else {
+                document.getElementById('arrayState').textContent = "-";
+                document.getElementById('expectedCase').textContent = "-";
+                document.getElementById('expectedOps').textContent = "-";
+            }
+        }
+
+        arraySizeSlider.addEventListener('input', (e) => {
+            arraySize = parseInt(e.target.value);
+            sizeValue.textContent = arraySize;
+            if (!isSorting) generateArray();
+        });
+
+        speedSlider.addEventListener('input', (e) => {
+            animationSpeed = parseInt(e.target.value);
+            speedValue.textContent = animationSpeed;
+        });
+
+        generateBtn.addEventListener('click', () => {
+            if (!isSorting) generateArray();
+        });
+
+        startBtn.addEventListener('click', startSorting);
+
+        function changeTheme(theme) {
+            currentTheme = theme;
+            document.body.className = theme;
+            
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function setCustomArray() {
+            if (isSorting) {
+                info.textContent = '❌ Cannot change array while sorting!';
+                return;
+            }
+
+            const input = customArrayInput.value.trim();
+            if (!input) {
+                info.textContent = '❌ Please enter some numbers!';
+                return;
+            }
+
+            const numbers = input.split(',').map(s => s.trim()).filter(s => s !== '');
+            const parsedArray = [];
+            
+            for (let num of numbers) {
+                const parsed = parseInt(num);
+                if (isNaN(parsed)) {
+                    info.textContent = `❌ Invalid number: "${num}". Please enter only numbers separated by commas.`;
+                    return;
+                }
+                parsedArray.push(Math.max(20, Math.min(370, parsed)));
+            }
+
+            if (parsedArray.length === 0) {
+                info.textContent = '❌ No valid numbers found!';
+                return;
+            }
+
+            array = parsedArray;
+            arraySize = array.length;
+            arraySizeSlider.value = arraySize;
+            sizeValue.textContent = arraySize;
+            renderArray();
+            updateComplexity();
+            info.textContent = `✅ Custom array set with ${array.length} elements!`;
+        }
+
+        function generateArray() {
+            array = [];
+            for (let i = 0; i < arraySize; i++) {
+                array.push(Math.floor(Math.random() * 350) + 20);
+            }
+            renderArray();
+            updateComplexity();
+            info.textContent = 'Random array generated. Ready to sort!';
+            customArrayInput.value = '';
+        }
+
+        function renderArray(comparingIndices = [], swappingIndices = [], sortedIndices = []) {
+            arrayContainer.innerHTML = '';
+            const barWidth = Math.max(2, (arrayContainer.offsetWidth / array.length) - 2);
+            
+            array.forEach((value, idx) => {
+                const bar = document.createElement('div');
+                bar.className = 'array-bar';
+                bar.style.height = `${value}px`;
+                bar.style.width = `${barWidth}px`;
+                
+                if (sortedIndices.includes(idx)) {
+                    bar.classList.add('sorted');
+                } else if (comparingIndices.includes(idx)) {
+                    bar.classList.add('comparing');
+                } else if (swappingIndices.includes(idx)) {
+                    bar.classList.add('swapping');
+                }
+                
+                arrayContainer.appendChild(bar);
+            });
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, 101 - ms));
+        }
+
+        async function startSorting() {
+            if (isSorting) return;
+            
+            if (array.length === 0) {
+                info.textContent = '❌ Please generate or enter an array first!';
+                return;
+            }
+            
+            isSorting = true;
+            startBtn.disabled = true;
+            generateBtn.disabled = true;
+            
+            const algorithm = algorithmSelect.value;
+            
+            switch (algorithm) {
+                case 'bubble':
+                    await bubbleSort();
+                    break;
+                case 'selection':
+                    await selectionSort();
+                    break;
+                case 'insertion':
+                    await insertionSort();
+                    break;
+                case 'quick':
+                    await quickSort(0, array.length - 1);
+                    break;
+                case 'merge':
+                    await mergeSort(0, array.length - 1);
+                    break;
+            }
+            
+            await markAllSorted();
+            info.textContent = 'Sorting complete! 🎉';
+            
+            isSorting = false;
+            startBtn.disabled = false;
+            generateBtn.disabled = false;
+        }
+
+        async function bubbleSort() {
+            info.textContent = 'Bubble Sort in progress...';
+            for (let i = 0; i < array.length - 1; i++) {
+                for (let j = 0; j < array.length - i - 1; j++) {
+                    renderArray([j, j + 1]);
+                    await sleep(animationSpeed);
+                    
+                    if (array[j] > array[j + 1]) {
+                        [array[j], array[j + 1]] = [array[j + 1], array[j]];
+                        renderArray([], [j, j + 1]);
+                        await sleep(animationSpeed);
+                    }
+                }
+            }
+        }
+
+        async function selectionSort() {
+            info.textContent = 'Selection Sort in progress...';
+            for (let i = 0; i < array.length - 1; i++) {
+                let minIdx = i;
+                for (let j = i + 1; j < array.length; j++) {
+                    renderArray([minIdx, j]);
+                    await sleep(animationSpeed);
+                    
+                    if (array[j] < array[minIdx]) {
+                        minIdx = j;
+                    }
+                }
+                if (minIdx !== i) {
+                    [array[i], array[minIdx]] = [array[minIdx], array[i]];
+                    renderArray([], [i, minIdx]);
+                    await sleep(animationSpeed);
+                }
+            }
+        }
+
+        async function insertionSort() {
+            info.textContent = 'Insertion Sort in progress...';
+            for (let i = 1; i < array.length; i++) {
+                let key = array[i];
+                let j = i - 1;
+                
+                while (j >= 0 && array[j] > key) {
+                    renderArray([j, j + 1]);
+                    await sleep(animationSpeed);
+                    
+                    array[j + 1] = array[j];
+                    j--;
+                    renderArray([], [j + 1, j + 2]);
+                    await sleep(animationSpeed);
+                }
+                array[j + 1] = key;
+            }
+        }
+
+        async function quickSort(low, high) {
+            if (low < high) {
+                info.textContent = 'Quick Sort in progress...';
+                const pi = await partition(low, high);
+                await quickSort(low, pi - 1);
+                await quickSort(pi + 1, high);
+            }
+        }
+
+        async function partition(low, high) {
+            const pivot = array[high];
+            let i = low - 1;
+            
+            for (let j = low; j < high; j++) {
+                renderArray([j, high]);
+                await sleep(animationSpeed);
+                
+                if (array[j] < pivot) {
+                    i++;
+                    [array[i], array[j]] = [array[j], array[i]];
+                    renderArray([], [i, j]);
+                    await sleep(animationSpeed);
+                }
+            }
+            [array[i + 1], array[high]] = [array[high], array[i + 1]];
+            renderArray([], [i + 1, high]);
+            await sleep(animationSpeed);
+            return i + 1;
+        }
+
+        async function mergeSort(left, right) {
+            if (left < right) {
+                info.textContent = 'Merge Sort in progress...';
+                const mid = Math.floor((left + right) / 2);
+                await mergeSort(left, mid);
+                await mergeSort(mid + 1, right);
+                await merge(left, mid, right);
+            }
+        }
+
+        async function merge(left, mid, right) {
+            const leftArr = array.slice(left, mid + 1);
+            const rightArr = array.slice(mid + 1, right + 1);
+            let i = 0, j = 0, k = left;
+            
+            while (i < leftArr.length && j < rightArr.length) {
+                renderArray([left + i, mid + 1 + j]);
+                await sleep(animationSpeed);
+                
+                if (leftArr[i] <= rightArr[j]) {
+                    array[k] = leftArr[i];
+                    i++;
+                } else {
+                    array[k] = rightArr[j];
+                    j++;
+                }
+                renderArray([], [k]);
+                k++;
+                await sleep(animationSpeed);
+            }
+            
+            while (i < leftArr.length) {
+                array[k] = leftArr[i];
+                renderArray([], [k]);
+                i++;
+                k++;
+                await sleep(animationSpeed);
+            }
+            
+            while (j < rightArr.length) {
+                array[k] = rightArr[j];
+                renderArray([], [k]);
+                j++;
+                k++;
+                await sleep(animationSpeed);
+            }
+        }
+
+        async function markAllSorted() {
+            for (let i = 0; i < array.length; i++) {
+                renderArray([], [], [...Array(i + 1).keys()]);
+                await sleep(10);
+            }
+        }
+
+        generateArray();
+        updateComplexity();
+    </script>
+</body>
+</html>
